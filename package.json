@@ -17,7 +17,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "import": "tsx scripts/import/runImport.ts",
-    "day11:dry-run": "tsx scripts/import/day11DryRun.ts"
+    "day11:dry-run": "tsx scripts/import/day11DryRun.ts",
+    "qc": "tsx scripts/qc/runQc.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

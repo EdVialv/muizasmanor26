@@ -68,6 +68,29 @@ Copy this template to the top of **Session history** before ending a session.
 
 ## Session history
 
+### 2026-12-12 Europe/Riga — Claude Code (database quality checks)
+
+- **Issue:** none — owner request outside the 30-day roadmap
+- **Branch:** claude/db-quality-checks
+- **Pull request:** see branch
+- **Session goal:** Add a read-only quality-control report for the manor database.
+- **Completed:**
+  - `npm run qc` with 33 SQL checks over staging, objects, hierarchy, images, contacts and families; source-count comparison against the Day 11 dry-run report; optional broken image link check.
+- **Files changed:**
+  - scripts/qc/ — checks, runner, report rendering, image link checker and tests
+  - docs/DB_QUALITY_CHECKS.md — usage and check list
+  - package.json — `qc` script; .gitignore — `qc-output/`
+- **Verification:**
+  - `npm run typecheck`, `npx eslint scripts/qc`, `npm test` — passed
+  - All migrations applied to local Postgres 16 + PostGIS 3.4, seeded with deliberately bad rows; every check ran and found its seeded problem (`QC_TEST_DB_URL` test passed)
+- **Decisions:**
+  - Read-only transaction plus per-check savepoint rather than a DB view/migration, so QC needs no schema change and cannot write.
+- **Blockers or risks:**
+  - Not yet run against `muizasmanor26-dev`; needs `SUPABASE_DB_URL`.
+- **Next exact action:**
+  - Run `npm run qc -- --out-dir qc-output --source-report docs/day11-dry-run-output/day11-dry-run-report.json` against the dev database after the next import.
+- **Handoff state:** awaiting review
+
 ### 2026-11-13 Europe/Riga — Codex (Days 14–16 review and merge)
 
 - **Issue:** #7 and #9 — object pages, visual alpha and search
