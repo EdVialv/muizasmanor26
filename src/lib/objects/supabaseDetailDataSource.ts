@@ -43,7 +43,7 @@ const PUBLIC_CONTACT_COLUMNS = "contact_type, label, contact_value, is_primary, 
  * so the page needs no follow-up query for either.
  */
 const DETAIL_COLUMNS = [
-  "id, slug, name_lv, object_type, summary_lv, municipality, latitude, longitude",
+  "id, slug, name_lv, object_type, summary_lv, summary_sources, municipality, latitude, longitude",
   "condition_category, condition_notes_lv, ownership_type, ownership_verified_at, parent_object_id",
   "source_url, last_verified_at",
   "public_access, public_access_notes_lv, accessibility, accessibility_notes_lv, access_verified_at",

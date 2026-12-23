@@ -584,6 +584,19 @@ h2 {
   overflow-wrap: anywhere;
 }
 
+.objectSummarySourcesTitle {
+  margin: var(--space-4) 0 var(--space-2);
+  font: 600 var(--text-small)/1.5 var(--font-sans);
+}
+
+.objectSummarySources {
+  margin: 0;
+  padding-left: var(--space-6);
+  color: var(--muted);
+  font: 400 var(--text-small)/1.6 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+
 .objectFacts {
   display: grid;
   gap: var(--space-4);

@@ -6,7 +6,10 @@ const DESCRIPTION_MAX_LENGTH = 160;
 
 /** Cuts on a word boundary so the description never ends mid-word. */
 export function truncateForDescription(text: string): string {
-  const singleLine = text.replace(/\s+/g, " ").trim();
+  const singleLine = text
+    .replace(/\s*\[\d+\]/g, "") // reference markers mean nothing outside the page
+    .replace(/\s+/g, " ")
+    .trim();
   if (singleLine.length <= DESCRIPTION_MAX_LENGTH) {
     return singleLine;
   }
