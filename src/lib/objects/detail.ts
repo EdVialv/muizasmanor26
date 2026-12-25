@@ -46,6 +46,8 @@ export interface RawObjectDetailRow {
   name_lv: string;
   object_type: string;
   summary_lv: string | null;
+  /** jsonb array of references; validated by toSummarySources. */
+  summary_sources: unknown;
   municipality: string | null;
   latitude: number | string | null;
   longitude: number | string | null;
@@ -109,6 +111,8 @@ export interface ObjectDetail {
   nameLv: string;
   objectType: string;
   summaryLv: string | null;
+  /** References for summaryLv, ordered by their [n] number. */
+  summarySources: SummarySource[];
   municipality: string | null;
   coordinates: { latitude: number; longitude: number } | null;
   conditionCategory: string | null;
@@ -131,6 +135,16 @@ export interface ObjectDetail {
   images: ObjectImageInfo[];
   hasMoreImages: boolean;
   contacts: ObjectContact[];
+}
+
+export interface SummarySource {
+  /** Matches the [n] markers in the summary. */
+  n: number;
+  title: string;
+  /** Only ever an http(s) URL; null when the source has no link. */
+  url: string | null;
+  accessedOn: string | null;
+  note: string | null;
 }
 
 export interface ObjectImageInfo {
@@ -266,6 +280,36 @@ export function toObjectImages(rows: RawObjectImageRow[] | null | undefined): Ob
     }));
 }
 
+/** heritage_objects.summary_sources is free-form jsonb, so every entry is checked. */
+export function toSummarySources(value: unknown): SummarySource[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const sources = new Map<number, SummarySource>();
+  for (const entry of value as unknown[]) {
+    if (typeof entry !== "object" || entry === null) {
+      continue;
+    }
+    const raw = entry as Record<string, unknown>;
+    const text = (field: string) => trimToNull(raw[field] as string | null | undefined);
+    const title = text("title");
+    if (!Number.isInteger(raw.n) || (raw.n as number) < 1 || !title) {
+      continue;
+    }
+    const n = raw.n as number;
+    if (!sources.has(n)) {
+      sources.set(n, {
+        n,
+        title,
+        url: safeHttpUrl(text("url")),
+        accessedOn: text("accessed_on"),
+        note: text("note"),
+      });
+    }
+  }
+  return [...sources.values()].sort((a, b) => a.n - b.n);
+}
+
 function toObjectContacts(rows: RawObjectContactRow[] | null | undefined): ObjectContact[] {
   return (rows ?? [])
     .map((row, index) => ({ row, index }))
@@ -294,6 +338,7 @@ function toObjectDetail(row: RawObjectDetailRow): ObjectDetail {
     nameLv: row.name_lv,
     objectType: row.object_type,
     summaryLv: trimToNull(row.summary_lv),
+    summarySources: toSummarySources(row.summary_sources),
     municipality: trimToNull(row.municipality),
     coordinates: toCoordinates(row),
     conditionCategory: row.condition_category,

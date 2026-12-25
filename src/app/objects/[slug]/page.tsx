@@ -6,6 +6,7 @@ import ObjectAccessSection from "@/components/object/ObjectAccessSection";
 import ObjectContactsSection from "@/components/object/ObjectContactsSection";
 import { ObjectGallery, ObjectHeroImage } from "@/components/object/ObjectGallery";
 import ObjectSourcesSection from "@/components/object/ObjectSourcesSection";
+import ObjectSummarySection from "@/components/object/ObjectSummarySection";
 import {
   conditionCategoryLabel,
   objectTypeLabel,
@@ -37,14 +38,6 @@ export async function generateMetadata({ params }: ObjectPageProps): Promise<Met
 
 function formatCoordinates(coordinates: NonNullable<ObjectDetail["coordinates"]>): string {
   return `${coordinates.latitude.toFixed(5)}, ${coordinates.longitude.toFixed(5)}`;
-}
-
-/** Blank-line-separated text becomes paragraphs; nothing is interpreted as markup. */
-function toParagraphs(text: string): string[] {
-  return text
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter((paragraph) => paragraph.length > 0);
 }
 
 /**
@@ -100,7 +93,6 @@ export default async function ObjectPage({ params, searchParams }: ObjectPagePro
   const condition = object.conditionCategory
     ? conditionCategoryLabel(object.conditionCategory)
     : null;
-  const summaryParagraphs = object.summaryLv ? toParagraphs(object.summaryLv) : [];
   const [heroImage, ...galleryImages] = object.images;
   const ownershipVerified = formatLatvianDate(object.ownershipVerifiedAt);
 
@@ -123,16 +115,7 @@ export default async function ObjectPage({ params, searchParams }: ObjectPagePro
 
         {heroImage ? <ObjectHeroImage image={heroImage} objectName={object.nameLv} /> : null}
 
-        {summaryParagraphs.length > 0 ? (
-          <section className="objectSection" aria-labelledby="object-summary">
-            <h2 id="object-summary">Apraksts</h2>
-            {summaryParagraphs.map((paragraph, index) => (
-              <p key={index} className="objectSummaryText">
-                {paragraph}
-              </p>
-            ))}
-          </section>
-        ) : null}
+        <ObjectSummarySection object={object} />
 
         <section className="objectSection" aria-labelledby="object-facts">
           <h2 id="object-facts">Pamatinformācija</h2>
